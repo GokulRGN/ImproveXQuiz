@@ -7,36 +7,44 @@ input,button{font:inherit;padding:10px;border-radius:8px;border:0}button{backgro
 button:disabled{opacity:.4}pre{white-space:pre-wrap;word-break:break-all;background:#0b1424;padding:10px;border-radius:8px;font-size:13px}
 .ok{color:#34d399}.er{color:#f87171}label{display:block;margin:8px 0 4px}.tut{background:#17253f;border-radius:12px;padding:6px 16px;margin:14px 0}.tut summary{cursor:pointer;font-weight:700;padding:10px 0;color:#ff8a3d}.tut ol{padding-left:20px;line-height:1.55}.tut li{margin:8px 0}.tut code,.tut pre{background:#0b1424;border-radius:6px;padding:1px 6px;font-size:13px}.tut pre{padding:10px;margin:6px 0}.tut .w{color:#fbbf24}</style></head><body>
 <h1>ImproveX Quiz Pack Converter</h1>
-<details class="tut" open><summary>How to publish a new question set (tutorial)</summary>
+<details class="tut" open><summary>How to publish (tutorial)</summary>
+<p><b>A. New question set (and optionally a season)</b></p>
 <ol>
-<li><b>Convert.</b> On this page enter the set number (<span class="sn">2</span>) and revision (1). Choose the Excel, tap <b>Convert and check</b>. Fix any problems it lists. When it says all checks passed, tap <b>Download pack file</b>. You get <code>set<span class="sn">2</span>.json</code>. Keep this page open: you need the block shown at the bottom.</li>
-<li><b>Upload the pack.</b> On github.com open your repo, click <b>Add file</b>, then <b>Create new file</b>. In the name box type <code>packs/set<span class="sn">2</span>.json</code> (the slash makes the folder). Open the downloaded file in Notepad, copy everything, paste it in the big box (wait a few seconds), then click <b>Commit changes</b> twice.</li>
-<li><b>Test first.</b> Open <code>manifest-test.json</code>, click the pencil icon, paste the block from this page inside the square brackets of <code>"packs": [ ]</code>, and click <b>Commit changes</b>. Check a few questions on your own phone (test switch in the app).</li>
-<li><b>Release to everyone.</b> Open <code>manifest.json</code>, click the pencil icon, paste the same block inside <code>"packs": [ ]</code>, click <b>Commit changes</b>. Users get the set the next time they open the app with internet.</li>
+<li><b>Convert.</b> Below, step 1: enter the set number (<span class="sn">2</span>) and revision (1), choose the Excel, tap <b>Convert and check</b>. Fix any problems it lists. When it says all checks passed, tap <b>Download pack file</b> (<code>set<span class="sn">2</span>.json</code>).</li>
+<li><b>Upload the pack.</b> On github.com open your repo, <b>Add file</b>, <b>Create new file</b>. Name it <code>packs/set<span class="sn">2</span>.json</code>, paste the whole downloaded file, <b>Commit changes</b> twice.</li>
+<li><b>Build the manifest.</b> In the Manifest builder (step 2 below) choose <b>manifest-test.json</b>, tap <b>Load current</b>, tap <b>Add this pack</b>. If a season starts with it, fill the season box and tap <b>Add season</b>. Tap <b>Copy manifest</b>.</li>
+<li><b>Paste on GitHub.</b> Open <code>manifest-test.json</code> in the repo, click the pencil icon, select everything, paste, <b>Commit changes</b>. Check on your phone. Then repeat with <b>manifest.json</b> to release to everyone.</li>
 </ol>
-<p><b>What the file looks like after pasting</b></p>
-<pre>{
-  "format": 1,
-  "packs": [
-    {
-      "set": <span class="sn">2</span>,
-      "file": "packs/set<span class="sn">2</span>.json",
-      "questions": 2000,
-      "revision": 1,
-      "sha256": "the long code from the block below"
-    }
-  ]
-}</pre>
-<p>A second pack goes after the first with a <b>comma</b> between the blocks, and no comma after the last one.</p>
-<p class="w"><b>Common mistakes:</b> block outside the [ ] brackets, a missing comma, curly quote marks (copy straight from this page, never through Word or WhatsApp), or deleting the <code>"format": 1,</code> line. After committing, open the manifest address in a browser: if your block shows, it is correct.</p>
-<p><b>To fix a mistake in a question:</b> correct the Excel, convert again with the same set number and revision 2, replace the pack file on GitHub, and change <code>"revision"</code> in the manifest block to 2. Do not upload set 1; it is already inside the app.</p>
+<p><b>B. Season only (no new questions)</b></p>
+<ol>
+<li>In the Manifest builder choose the file, tap <b>Load current</b>, fill season number, name, start date and days, tap <b>Add season</b>, tap <b>Copy manifest</b>.</li>
+<li>On GitHub open that manifest file, pencil icon, select everything, paste, <b>Commit changes</b>.</li>
+</ol>
+<p><b>To change a season's date or name:</b> add a season with the same number: it replaces the old one. <b>To fix a question:</b> convert again with the same set number and revision 2, replace the pack file on GitHub, then tap <b>Add this pack</b>: it replaces the old line.</p>
+<p class="w"><b>Remember:</b> test with manifest-test.json first. Do not upload set 1 (it is inside the app). Copy only from this page, never through Word or WhatsApp (curly quotes break the file).</p>
 </details>
 <div class="c"><label>1. Set number (2 for the next set after the first)</label><input id="set" type="number" min="1" value="2">
 <label>2. Revision (1 for new; raise it when you fix a mistake)</label><input id="rev" type="number" min="1" value="1">
 <label>3. Question Excel (same columns as the 2000 bank, sheet "Questions")</label><input id="f" type="file" accept=".xlsx"></div>
 <div class="c"><button id="go" disabled>Convert and check</button><div id="log" style="margin-top:10px"></div></div>
 <div class="c" id="out" hidden><button id="dl">Download pack file</button>
-<p>Then add this block inside the "packs" list of manifest.json (put a comma before it if the list already has items):</p><pre id="ml"></pre></div>
+<p>Next: use the Manifest builder (step 2 below) and tap <b>Add this pack</b>. The block here is for reference only:</p><pre id="ml"></pre></div>
+<div class="c" id="mb"><b style="color:#ff8a3d">2. Manifest builder</b>
+<label>Which manifest?</label><select id="mt" style="font:inherit;padding:10px;border-radius:8px;border:0"><option>manifest-test.json</option><option>manifest.json</option></select>
+<button id="ld" style="margin-left:8px">Load current</button>
+<label>Season number</label><input id="sn" type="number" min="1" value="1">
+<label>Season name</label><input id="snm" type="text" placeholder="Season 1: Foundations" style="width:100%;box-sizing:border-box">
+<label>Start date</label><input id="sd" type="date">
+<label>Days</label><input id="sdy" type="number" min="1" value="90">
+<div style="margin-top:10px"><button id="adS">Add season</button> <button id="adP" disabled>Add this pack</button></div>
+<div id="mm" style="margin:8px 0"></div>
+<label>Manifest (this is what you paste into GitHub)</label>
+<textarea id="mf" rows="14" style="width:100%;box-sizing:border-box;background:#0b1424;color:#e8eefc;border:0;border-radius:8px;padding:10px;font:13px monospace">{
+  "format": 1,
+  "packs": [],
+  "seasons": []
+}</textarea>
+<button id="cp" style="margin-top:8px">Copy manifest</button></div>
 <script>
 const $=id=>document.getElementById(id);let wb=null,pack=null,fname='';
 const LV=['Easy','Medium','Hard','Very Hard'];
@@ -59,7 +67,24 @@ $('go').onclick=async()=>{
  if(err.length){h+='<span class="er">'+err.length+' problem(s). Fix the Excel and try again:</span><pre>'+err.slice(0,40).join('\n')+(err.length>40?'\n...':'')+'</pre>';log.innerHTML=h;return}
  pack={set:set,revision:rev,count:qs.length,questions:qs};const txt=JSON.stringify(pack);fname='set'+set+'.json';
  const hash=await sha(txt);
- $('ml').textContent=JSON.stringify({set:set,file:'packs/'+fname,questions:qs.length,revision:rev,sha256:hash},null,2);
+ window._meta={set:set,file:'packs/'+fname,questions:qs.length,revision:rev,sha256:hash};$('ml').textContent=JSON.stringify(window._meta,null,2);$('adP').disabled=false;
  window._txt=txt;h+='<span class="ok">All checks passed.</span>';log.innerHTML=h;$('out').hidden=false};
 $('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([window._txt],{type:'application/json'}));a.download=fname;a.click()};
+
+/* ---- Manifest builder ---- */
+const MM=(t,ok)=>$('mm').innerHTML='<span class="'+(ok?'ok':'er')+'">'+t+'</span>';
+function getM(){let m;try{m=JSON.parse($('mf').value)}catch(e){MM('The manifest text is not valid JSON ('+e.message+'). Tap Load current, or fix it.',0);return null}
+ if(!m||typeof m!=='object'){MM('Manifest must be an object.',0);return null}
+ if(!Array.isArray(m.packs))m.packs=[];if(!Array.isArray(m.seasons))m.seasons=[];if(!m.format)m.format=1;return m}
+function putM(m){const o={format:m.format,packs:m.packs,seasons:m.seasons};for(const k in m)if(!(k in o))o[k]=m[k];$('mf').value=JSON.stringify(o,null,2)}
+$('ld').onclick=async()=>{const f=$('mt').value;try{const r=await fetch(f+'?t='+Date.now());if(!r.ok)throw new Error('HTTP '+r.status);const m=JSON.parse(await r.text());if(!Array.isArray(m.packs))m.packs=[];if(!Array.isArray(m.seasons))m.seasons=[];putM(m);MM('Loaded '+f+': '+m.packs.length+' pack(s), '+m.seasons.length+' season(s).',1)}catch(e){MM('Could not load '+f+' ('+e.message+'). Open this page from your GitHub address, not from a file on your computer.',0)}};
+$('adP').onclick=()=>{const m=getM();if(!m||!window._meta)return;const x=window._meta,i=m.packs.findIndex(p=>p.set===x.set);
+ if(i>=0){m.packs[i]=x;MM('Pack for set '+x.set+' replaced (revision '+x.revision+').',1)}else{m.packs.push(x);m.packs.sort((a,b)=>a.set-b.set);MM('Pack for set '+x.set+' added.',1)}putM(m)};
+$('adS').onclick=()=>{const m=getM();if(!m)return;const n=+$('sn').value,nm=$('snm').value.trim(),sd=$('sd').value,dy=+$('sdy').value;
+ if(!(n>=1)||!nm||!/^\d{4}-\d{2}-\d{2}$/.test(sd)||!(dy>=1)){MM('Fill season number, name, start date and days.',0);return}
+ const st=Date.parse(sd+'T00:00:00Z'),en=st+dy*864e5,o=m.seasons.filter(z=>z.season!==n);
+ for(const z of o){const zs=Date.parse(z.start+'T00:00:00Z'),ze=zs+z.days*864e5;if(st<ze&&zs<en){MM('Overlaps season '+z.season+' ('+z.start+' for '+z.days+' days). Change the dates.',0);return}}
+ const i=m.seasons.findIndex(z=>z.season===n),x={season:n,name:nm,start:sd,days:dy};
+ if(i>=0){m.seasons[i]=x;MM('Season '+n+' updated.',1)}else{m.seasons.push(x);m.seasons.sort((a,b)=>a.season-b.season);MM('Season '+n+' added. It ends on '+new Date(en-864e5).toISOString().slice(0,10)+'.',1)}putM(m)};
+$('cp').onclick=async()=>{const m=getM();if(!m)return;const t=$('mf').value;try{await navigator.clipboard.writeText(t);MM('Copied. Now paste it into '+$('mt').value+' on GitHub (select all, paste, Commit changes).',1)}catch(e){$('mf').select();MM('Select all the text in the box and copy it yourself.',0)}};
 </script></body></html>
