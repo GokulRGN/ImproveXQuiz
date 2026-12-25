@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ImproveX Quiz Pack Converter</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>body{font:16px system-ui;background:#0f1a2e;color:#e8eefc;max-width:720px;margin:0 auto;padding:20px}
+h1{color:#ff8a3d;font-size:22px}.c{background:#17253f;border-radius:12px;padding:16px;margin:14px 0}
+input,button{font:inherit;padding:10px;border-radius:8px;border:0}button{background:#ff8a3d;color:#111;font-weight:700;cursor:pointer}
+button:disabled{opacity:.4}pre{white-space:pre-wrap;word-break:break-all;background:#0b1424;padding:10px;border-radius:8px;font-size:13px}
+.ok{color:#34d399}.er{color:#f87171}label{display:block;margin:8px 0 4px}</style></head><body>
+<h1>ImproveX Quiz Pack Converter</h1>
+<div class="c"><label>1. Set number (2 for the next set after the first)</label><input id="set" type="number" min="1" value="2">
+<label>2. Revision (1 for new; raise it when you fix a mistake)</label><input id="rev" type="number" min="1" value="1">
+<label>3. Question Excel (same columns as the 2000 bank, sheet "Questions")</label><input id="f" type="file" accept=".xlsx"></div>
+<div class="c"><button id="go" disabled>Convert and check</button><div id="log" style="margin-top:10px"></div></div>
+<div class="c" id="out" hidden><button id="dl">Download pack file</button>
+<p>Then add this block inside the "packs" list of manifest.json (put a comma before it if the list already has items):</p><pre id="ml"></pre></div>
+<script>
+const $=id=>document.getElementById(id);let wb=null,pack=null,fname='';
+const LV=['Easy','Medium','Hard','Very Hard'];
+$('f').onchange=async e=>{const f=e.target.files[0];if(!f)return;wb=XLSX.read(await f.arrayBuffer());$('go').disabled=false;$('log').textContent=f.name+' loaded'};
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('go').onclick=async()=>{
+ const err=[],ws=wb.Sheets['Questions'];const log=$('log');$('out').hidden=true;
+ if(!ws){log.innerHTML='<span class="er">Sheet named "Questions" not found.</span>';return}
+ const rows=XLSX.utils.sheet_to_json(ws,{defval:''});const set=+$('set').value,rev=+$('rev').value,seen=new Set(),qs=[];
+ rows.forEach((r,i)=>{const n=i+2,L=String(r['Level']).trim(),q=String(r['Question']).trim(),
+  o=['Option A','Option B','Option C','Option D'].map(k=>String(r[k]).trim()),ans=String(r['Correct Answer']).trim().toUpperCase(),ai='ABCD'.indexOf(ans);
+  if(!LV.includes(L))err.push('Row '+n+': Level "'+L+'" must be Easy, Medium, Hard or Very Hard');
+  if(!q)err.push('Row '+n+': question is empty');if(seen.has(q))err.push('Row '+n+': duplicate question');seen.add(q);
+  if(o.some(x=>!x))err.push('Row '+n+': an option is empty');if(ans.length!==1||ai<0)err.push('Row '+n+': Correct Answer must be A, B, C or D');
+  if(new Set(o).size<4)err.push('Row '+n+': two options are the same');
+  qs.push({id:'S'+set+'-'+String(i+1).padStart(4,'0'),level:L,type:String(r['Question Type']).trim(),phase:String(r['Phase']).trim(),topic:String(r['Topic']).trim(),q:q,o:o,a:ai,x:String(r['Explanation']).trim(),src:String(r['Source']).trim()})});
+ const cnt={};qs.forEach(x=>cnt[x.level]=(cnt[x.level]||0)+1);
+ let h='<b>'+qs.length+' questions</b>: '+LV.map(l=>l+' '+(cnt[l]||0)).join(', ')+'<br>';
+ if(err.length){h+='<span class="er">'+err.length+' problem(s). Fix the Excel and try again:</span><pre>'+err.slice(0,40).join('\n')+(err.length>40?'\n...':'')+'</pre>';log.innerHTML=h;return}
+ pack={set:set,revision:rev,count:qs.length,questions:qs};const txt=JSON.stringify(pack);fname='set'+set+'.json';
+ const hash=await sha(txt);
+ $('ml').textContent=JSON.stringify({set:set,file:'packs/'+fname,questions:qs.length,revision:rev,sha256:hash},null,2);
+ window._txt=txt;h+='<span class="ok">All checks passed.</span>';log.innerHTML=h;$('out').hidden=false};
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([window._txt],{type:'application/json'}));a.download=fname;a.click()};
+</script></body></html>
