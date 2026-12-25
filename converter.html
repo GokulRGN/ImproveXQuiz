@@ -5,8 +5,32 @@
 h1{color:#ff8a3d;font-size:22px}.c{background:#17253f;border-radius:12px;padding:16px;margin:14px 0}
 input,button{font:inherit;padding:10px;border-radius:8px;border:0}button{background:#ff8a3d;color:#111;font-weight:700;cursor:pointer}
 button:disabled{opacity:.4}pre{white-space:pre-wrap;word-break:break-all;background:#0b1424;padding:10px;border-radius:8px;font-size:13px}
-.ok{color:#34d399}.er{color:#f87171}label{display:block;margin:8px 0 4px}</style></head><body>
+.ok{color:#34d399}.er{color:#f87171}label{display:block;margin:8px 0 4px}.tut{background:#17253f;border-radius:12px;padding:6px 16px;margin:14px 0}.tut summary{cursor:pointer;font-weight:700;padding:10px 0;color:#ff8a3d}.tut ol{padding-left:20px;line-height:1.55}.tut li{margin:8px 0}.tut code,.tut pre{background:#0b1424;border-radius:6px;padding:1px 6px;font-size:13px}.tut pre{padding:10px;margin:6px 0}.tut .w{color:#fbbf24}</style></head><body>
 <h1>ImproveX Quiz Pack Converter</h1>
+<details class="tut" open><summary>How to publish a new question set (tutorial)</summary>
+<ol>
+<li><b>Convert.</b> On this page enter the set number (<span class="sn">2</span>) and revision (1). Choose the Excel, tap <b>Convert and check</b>. Fix any problems it lists. When it says all checks passed, tap <b>Download pack file</b>. You get <code>set<span class="sn">2</span>.json</code>. Keep this page open: you need the block shown at the bottom.</li>
+<li><b>Upload the pack.</b> On github.com open your repo, click <b>Add file</b>, then <b>Create new file</b>. In the name box type <code>packs/set<span class="sn">2</span>.json</code> (the slash makes the folder). Open the downloaded file in Notepad, copy everything, paste it in the big box (wait a few seconds), then click <b>Commit changes</b> twice.</li>
+<li><b>Test first.</b> Open <code>manifest-test.json</code>, click the pencil icon, paste the block from this page inside the square brackets of <code>"packs": [ ]</code>, and click <b>Commit changes</b>. Check a few questions on your own phone (test switch in the app).</li>
+<li><b>Release to everyone.</b> Open <code>manifest.json</code>, click the pencil icon, paste the same block inside <code>"packs": [ ]</code>, click <b>Commit changes</b>. Users get the set the next time they open the app with internet.</li>
+</ol>
+<p><b>What the file looks like after pasting</b></p>
+<pre>{
+  "format": 1,
+  "packs": [
+    {
+      "set": <span class="sn">2</span>,
+      "file": "packs/set<span class="sn">2</span>.json",
+      "questions": 2000,
+      "revision": 1,
+      "sha256": "the long code from the block below"
+    }
+  ]
+}</pre>
+<p>A second pack goes after the first with a <b>comma</b> between the blocks, and no comma after the last one.</p>
+<p class="w"><b>Common mistakes:</b> block outside the [ ] brackets, a missing comma, curly quote marks (copy straight from this page, never through Word or WhatsApp), or deleting the <code>"format": 1,</code> line. After committing, open the manifest address in a browser: if your block shows, it is correct.</p>
+<p><b>To fix a mistake in a question:</b> correct the Excel, convert again with the same set number and revision 2, replace the pack file on GitHub, and change <code>"revision"</code> in the manifest block to 2. Do not upload set 1; it is already inside the app.</p>
+</details>
 <div class="c"><label>1. Set number (2 for the next set after the first)</label><input id="set" type="number" min="1" value="2">
 <label>2. Revision (1 for new; raise it when you fix a mistake)</label><input id="rev" type="number" min="1" value="1">
 <label>3. Question Excel (same columns as the 2000 bank, sheet "Questions")</label><input id="f" type="file" accept=".xlsx"></div>
@@ -16,6 +40,7 @@ button:disabled{opacity:.4}pre{white-space:pre-wrap;word-break:break-all;backgro
 <script>
 const $=id=>document.getElementById(id);let wb=null,pack=null,fname='';
 const LV=['Easy','Medium','Hard','Very Hard'];
+const sync=()=>document.querySelectorAll('.sn').forEach(e=>e.textContent=$('set').value||'2');$('set').oninput=sync;sync();
 $('f').onchange=async e=>{const f=e.target.files[0];if(!f)return;wb=XLSX.read(await f.arrayBuffer());$('go').disabled=false;$('log').textContent=f.name+' loaded'};
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 $('go').onclick=async()=>{
