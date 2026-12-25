@@ -1,4 +1,20 @@
 {
-  "format": 1,
-  "packs": []
+ "format": 1,
+ "packs": [
+  {
+   "set": 1,
+   "file": "packs/set1.json",
+   "questions": 90,
+   "revision": 1,
+   "sha256": "fe7be6147bf1ed0a524cdf90f5172230ca299c8cf7ec39ba62e93d15aca3e350"
+  }
+ ],
+ "seasons": [
+  {
+   "season": 1,
+   "name": "Season 1 (RGN Season)",
+   "start": "2026-12-25",
+   "days": 90
+  }
+ ]
 }
